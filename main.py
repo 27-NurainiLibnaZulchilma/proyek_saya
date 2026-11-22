@@ -1,9 +1,22 @@
-skor = {
-    "E": 0, "I": 0,  
-    "S": 0, "N": 0,  
-    "T": 0, "F": 0,  
-    "J": 0, "P": 0   
-}
+import streamlit as st
+import csv
+import os
+from datetime import datetime
+
+NAMA_FILE = "Hasil_Tes_MBTI_Murid.csv"
+
+def siapkan_database():
+    if not os.path.exists(NAMA_FILE):
+        with open(NAMA_FILE, mode="w", newline="", encoding="utf-8") as file:
+            penulis = csv.writer(file)
+            penulis.writerow(["Waktu Tes", "Nama Siswa", "Kelas", "Hasil MBTI"])
+
+def simpan_hasil_siswa(nama, kelas, hasil_mbti):
+    siapkan_database()
+    waktu_sekarang = datetime.now().strftime("%Y-%m-%d %H:%M")
+    with open(NAMA_FILE, mode="a", newline="", encoding="utf-8") as file:
+        penulis = csv.writer(file)
+        penulis.writerow([waktu_sekarang, nama, kelas, hasil_mbti])
 
 def hitung_hasil_mbti(skor_akhir):
     hasil = ""
@@ -110,29 +123,15 @@ daftar_pertanyaan = [
         "teks": "16. Apakah kamu merasa lebih termotivasi bekerja ketika mendekati deadline?",
         "jika_ya": "P",
         "jika_tidak": "J"
-    },
+    }
 ]
 
-print("--- Welcome to PersonaType App ---")
-print("Jawablah pertanyaan berupa kuis di bawah ini dengan mengetik 'Y' untuk YA dan 'T' untuk TIDAK.\n")
+st.set_page_config(page_title="PersonaType App")
+st.title("PersonaType App")
+st.write("Welcome! Isi kolom dibawah ini kemudian jawab 16 pertanyaan di bawah untuk mengetahui tipe MBTI kamu.")
 
-for pertanyaan in daftar_pertanyaan:
-    print(pertanyaan["teks"])
-    jawaban = input("Jawaban kamu (Y/T): ").upper() 
-    
-    if jawaban == "Y":
-        huruf_jika = pertanyaan["jika_ya"]
-        skor[huruf_jika] += 1
-    elif jawaban == "T":
-        huruf_jika = pertanyaan["jika_tidak"]
-        skor[huruf_jika] += 1 
-    else:
-        print("Pilihan tidak valid!.")
-    
-    print("-" * 30)
+st.subheader("1. Informasi Siswa")
+nama_siswa = st.text_input("Nama Lengkap (contoh: Ahmad Zainuddin):")
+kelas_siswa = st.text_input("Kelas (contoh: XII TKJ 2):")
 
-hasil_mbti = hitung_hasil_mbti(skor)
-
-print("\n========================================")
-print(f"Hasil tipe MBTI kamu adalah: {hasil_mbti}")
-print("==========================================")
+st.divider()
