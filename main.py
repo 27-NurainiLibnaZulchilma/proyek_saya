@@ -135,3 +135,44 @@ nama_siswa = st.text_input("Nama Lengkap (contoh: Ahmad Zainuddin):")
 kelas_siswa = st.text_input("Kelas (contoh: XII TKJ 2):")
 
 st.divider()
+
+st.subheader("2. Pertanyaan Kuis")
+jawaban_siswa = {}
+
+for index, soal in enumerate(daftar_pertanyaan):
+    pilihan = st.radio(
+        soal["teks"],
+        options=["Ya", "Tidak"],
+        index=None,
+        key=f"soal_{index}"
+    )
+    jawaban_siswa[index] = pilihan
+
+st.divider()
+
+if st.button("Lihat Hasil MBTI Saya", type="primary"):
+    if not nama_siswa or not kelas_siswa:
+        st.warning("Isi Nama Lengkap dan Kelas kamu terlebih dahulu!")
+    elif None in jawaban_siswa.values():
+        st.warning("Jawab semua pertanyaan kuis sebelum kamu melihat hasil!")
+    else:
+        skor = {
+            "E": 0, "I": 0,  
+            "S": 0, "N": 0,  
+            "T": 0, "F": 0,  
+            "J": 0, "P": 0   
+        }
+        
+        for index, soal in enumerate(daftar_pertanyaan):
+            if jawaban_siswa[index] == "Ya":
+                huruf_jika = soal["jika_ya"]
+                skor[huruf_jika] += 1
+            else:
+                huruf_jika = soal["jika_tidak"]
+                skor[huruf_jika] += 1
+        
+        hasil_mbti = hitung_hasil_mbti(skor)
+        simpan_hasil_siswa(nama_siswa, kelas_siswa, hasil_mbti)
+        
+        st.success(f"Tipe kepribadian MBTI kamu adalah: **{hasil_mbti}**")
+        st.balloons()
