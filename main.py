@@ -1,3 +1,4 @@
+import pandas as pd
 import streamlit as st
 import csv
 import os
@@ -127,52 +128,81 @@ daftar_pertanyaan = [
 ]
 
 st.set_page_config(page_title="PersonaType App")
-st.title("PersonaType App")
-st.write("Welcome! Isi kolom dibawah ini kemudian jawab 16 pertanyaan di bawah untuk mengetahui tipe MBTI kamu.")
+st.sidebar.title("Menu Utama")
+menu = st.sidebar.radio("Pilih Halaman:", ["Tes MBTI", "Riwayat Tes"])
 
-st.subheader("1. Informasi Siswa")
-nama_siswa = st.text_input("Nama Lengkap (contoh: Ahmad Zainuddin):")
-kelas_siswa = st.text_input("Kelas (contoh: XII TKJ 2):")
+if menu == "Tes MBTI":
+    st.title("PersonaType App")
+    st.write("Welcome! Isi kolom dibawah ini kemudian jawab 16 pertanyaan di bawah untuk mengetahui tipe MBTI kamu.")
 
-st.divider()
+    st.subheader("1. Informasi Siswa")
+    nama_siswa = st.text_input("Nama Lengkap (contoh: Ahmad Zainuddin):")
+    kelas_siswa = st.text_input("Kelas (contoh: XII TKJ 2):")
 
-st.subheader("2. Pertanyaan Kuis")
-jawaban_siswa = {}
+    st.divider()
 
-for index, soal in enumerate(daftar_pertanyaan):
-    pilihan = st.radio(
-        soal["teks"],
-        options=["Ya", "Tidak"],
-        index=None,
-        key=f"soal_{index}"
-    )
-    jawaban_siswa[index] = pilihan
+    st.subheader("2. Pertanyaan Kuis")
+    jawaban_siswa = {}
 
-st.divider()
-
-if st.button("Lihat Hasil MBTI Saya", type="primary"):
-    if not nama_siswa or not kelas_siswa:
-        st.warning("Isi Nama Lengkap dan Kelas kamu terlebih dahulu!")
-    elif None in jawaban_siswa.values():
-        st.warning("Jawab semua pertanyaan kuis sebelum kamu melihat hasil!")
-    else:
-        skor = {
-            "E": 0, "I": 0,  
-            "S": 0, "N": 0,  
-            "T": 0, "F": 0,  
-            "J": 0, "P": 0   
-        }
+    for index, soal in enumerate(daftar_pertanyaan):
+        pilihan = st.radio(
+            soal["teks"],
+            options=["Ya", "Tidak"],
+            index=None,
+            key=f"soal_{index}"
+        )
+        jawaban_siswa[index] = pilihan
         
-        for index, soal in enumerate(daftar_pertanyaan):
-            if jawaban_siswa[index] == "Ya":
-                huruf_jika = soal["jika_ya"]
-                skor[huruf_jika] += 1
-            else:
-                huruf_jika = soal["jika_tidak"]
-                skor[huruf_jika] += 1
+    st.divider()
+
+    if st.button("Lihat Hasil MBTI", type="primary"):
+        if not nama_siswa or not kelas_siswa:
+            st.warning("Isi Nama Lengkap dan Kelas kamu terlebih dahulu!")
+        elif None in jawaban_siswa.values():
+            st.warning("Jawab semua pertanyaan kuis sebelum kamu melihat hasil!")
+        else:
+            skor = {
+                "E": 0, "I": 0,  
+                "S": 0, "N": 0,  
+                "T": 0, "F": 0,  
+                "J": 0, "P": 0   
+            }
         
-        hasil_mbti = hitung_hasil_mbti(skor)
-        simpan_hasil_siswa(nama_siswa, kelas_siswa, hasil_mbti)
+            for index, soal in enumerate(daftar_pertanyaan):
+                if jawaban_siswa[index] == "Ya":
+                    huruf_jika = soal["jika_ya"]
+                    skor[huruf_jika] += 1
+                else:
+                    huruf_jika = soal["jika_tidak"]
+                    skor[huruf_jika] += 1
         
-        st.success(f"Tipe kepribadian MBTI kamu adalah: **{hasil_mbti}**")
-        st.balloons()
+            hasil_mbti = hitung_hasil_mbti(skor)
+            simpan_hasil_siswa(nama_siswa, kelas_siswa, hasil_mbti)
+        
+            st.success(f"Tipe kepribadian MBTI kamu adalah: **{hasil_mbti}**")
+            st.balloons()
+
+elif menu == "Riwayat Tes":
+    st.title("Riwayat Tes MBTI Siswa")
+    st.write("Halaman ini dikhususkan untuk Guru BK melihat hasil tes MBTI siswa.")
+    
+    password = st.text_input("Masukkan Password:", type="password")
+    
+    if password == "gurubksmeksa":
+        st.success("Login Berhasil!")
+        
+        if os.path.exists(NAMA_FILE):
+            data_siswa = pd.read_csv(NAMA_FILE)
+            st.dataframe(data_siswa, use_container_width=True)
+            
+            csv_download = data_siswa.to_csv(index=False).encode('utf-8')
+            st.download_button(
+                label="Unduh Riwayat Tes (CSV/Excel)",
+                data=csv_download,
+                file_name="Riwayat_Tes_MBTI_Siswa.csv",
+                mime="text/csv"
+            )
+        else:
+            st.info("Belum ada siswa yang mengisi pertanyaan kuis MBTI.")
+    elif password != "":
+        st.error("Password anda salah! Coba lagi.")
