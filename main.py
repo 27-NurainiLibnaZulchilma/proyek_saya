@@ -193,14 +193,14 @@ elif menu == "Riwayat Tes":
         
         if os.path.exists(NAMA_FILE):
             data_siswa = pd.read_csv(NAMA_FILE)
-            st.dataframe(data_siswa, use_container_width=True)
+            st.write(data_siswa.to_html(index=False), unsafe_allow_html=True)
             
             csv_download = data_siswa.to_csv(index=False).encode('utf-8')
             st.download_button(
-                label="Unduh Riwayat Tes (CSV/Excel)",
+                label="Unduh Riwayat Tes (CSV)",
                 data=csv_download,
                 file_name="Riwayat_Tes_MBTI_Siswa.csv",
-                mime="text/csv"
+                mime="text"
             )
         else:
             st.info("Belum ada siswa yang mengisi pertanyaan kuis MBTI.")
